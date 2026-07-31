@@ -1,175 +1,721 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Remaster Playground Prototype</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0, touch-action: manipulation">
+  <title>Remaster Playground • Прототип</title>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
 
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    body {
+      background: #1a1a2e;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      font-family: 'Press Start 2P', cursive;
+      overflow: hidden;
+      touch-action: none;
+      user-select: none;
+    }
 
-<style>
+    /* ── ГЛАВНОЕ МЕНЮ ── */
+    #menu {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: #2d2d44;
+      border: 8px solid #4a4a6a;
+      box-shadow: inset 0 0 0 4px #1e1e32, 0 0 0 6px #6b6b8a;
+      position: relative;
+      image-rendering: pixelated;
+    }
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
+    .title {
+      font-size: 2.2rem;
+      color: #f7d774;
+      text-shadow: 4px 4px 0 #8b6b2e, 6px 6px 0 rgba(0,0,0,0.4);
+      letter-spacing: 2px;
+      margin-bottom: 15px;
+      text-align: center;
+      line-height: 1.4;
+    }
 
-body{
-overflow:hidden;
-font-family:'Press Start 2P', cursive;
-background:#222;
-}
+    .subtitle {
+      font-size: 0.7rem;
+      color: #b0b0cc;
+      margin-bottom: 30px;
+      text-shadow: 2px 2px 0 #1a1a2e;
+    }
 
-/* ---------- MENU ---------- */
+    /* Видео-квадрат в меню */
+    .video-preview {
+      width: 240px;
+      height: 180px;
+      background: #0f0f1a;
+      border: 6px solid #5a5a7a;
+      box-shadow: inset 0 0 0 3px #2a2a44, 0 8px 0 #1a1a2e;
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+    }
 
-#menu{
-position:absolute;
-width:100%;
-height:100%;
-display:flex;
-flex-direction:column;
-justify-content:center;
-align-items:center;
-background:#303030;
-}
+    .video-preview canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      background: #3a3a5a;
+    }
 
-h1{
-font-size:42px;
-color:white;
-text-shadow:4px 4px #000;
-margin-bottom:60px;
-text-align:center;
-line-height:60px;
-}
+    .video-label {
+      position: absolute;
+      bottom: 4px;
+      left: 6px;
+      font-size: 0.45rem;
+      color: #ffcc88;
+      text-shadow: 2px 2px 0 black;
+      background: rgba(0,0,0,0.6);
+      padding: 2px 6px;
+      pointer-events: none;
+    }
 
-button{
-font-family:'Press Start 2P';
-padding:22px 70px;
-font-size:18px;
-border:none;
-background:#ffffff;
-color:#000;
-cursor:pointer;
-transition:.12s;
-box-shadow:6px 6px #000;
-}
+    /* Кнопка START */
+    .pixel-btn {
+      background: #e4a84b;
+      border: none;
+      color: #1e1e2a;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 1.3rem;
+      padding: 16px 48px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #8b5e2e, 0 10px 0 #3d2b1a;
+      border: 3px solid #ffda85;
+      transition: 0.05s linear;
+      letter-spacing: 2px;
+      text-shadow: 2px 2px 0 rgba(255,255,200,0.7);
+      margin-bottom: 20px;
+    }
 
-button:hover{
-background:#dcdcdc;
-}
+    .pixel-btn:active {
+      transform: translateY(6px);
+      box-shadow: 0 2px 0 #8b5e2e, 0 6px 0 #3d2b1a;
+    }
 
-button:active{
-transform:translate(4px,4px);
-box-shadow:2px 2px #000;
-}
+    /* Версия в правом нижнем углу */
+    .version-tag {
+      position: absolute;
+      bottom: 20px;
+      right: 24px;
+      font-size: 0.55rem;
+      color: #a0a0c0;
+      text-shadow: 2px 2px 0 #0f0f1a;
+      background: #2a2a40;
+      padding: 6px 12px;
+      border: 2px solid #5a5a7a;
+    }
 
-/* ---------- GAME ---------- */
+    /* ── ВЫБОР КАРТЫ ── */
+    #map-select {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      background: #2d2d44;
+      border: 8px solid #4a4a6a;
+      position: relative;
+    }
 
-#game{
-display:none;
-position:absolute;
-width:100%;
-height:100%;
-background:#bdbdbd;
-overflow:hidden;
-}
+    .map-grid {
+      display: flex;
+      gap: 25px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 30px 0;
+    }
 
-#toolbar{
-position:absolute;
-left:15px;
-top:15px;
-width:150px;
-background:#4a4a4a;
-border:3px solid black;
-}
+    .map-card {
+      width: 150px;
+      height: 130px;
+      background: #3c3c5a;
+      border: 4px solid #6b6b8a;
+      box-shadow: 0 6px 0 #23233a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.7rem;
+      color: #f0e68c;
+      transition: 0.08s;
+      text-align: center;
+    }
 
-.tool{
-padding:18px;
-border-bottom:2px solid black;
-background:#666;
-color:white;
-cursor:pointer;
-font-size:12px;
-}
+    .map-card:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #23233a;
+    }
 
-.tool:hover{
-background:#808080;
-}
+    .map-preview {
+      width: 80px;
+      height: 60px;
+      background: #555577;
+      margin-bottom: 8px;
+      border: 2px solid #8888aa;
+    }
 
-#ground{
-position:absolute;
-bottom:0;
-width:100%;
-height:110px;
-background:#6b6b6b;
-border-top:4px solid #444;
-}
+    /* ── ИГРОВОЙ ЭКРАН ── */
+    #game-container {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+      background: #888888; /* серый фон */
+      overflow: hidden;
+    }
 
-#back{
-position:absolute;
-right:15px;
-top:15px;
-}
+    #game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #999999;
+      touch-action: none;
+    }
 
-.version{
-position:absolute;
-bottom:15px;
-right:15px;
-font-size:10px;
-color:#444;
-}
+    /* Левая панель */
+    .left-panel {
+      position: absolute;
+      left: 15px;
+      top: 20px;
+      width: 70px;
+      background: #2c2c3e;
+      border: 4px solid #5a5a7a;
+      box-shadow: 0 4px 0 #1a1a2e;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 10px 0;
+      gap: 12px;
+      z-index: 20;
+    }
 
-</style>
+    .item-btn {
+      width: 50px;
+      height: 50px;
+      background: #4a4a6a;
+      border: 2px solid #8a8aaa;
+      color: white;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: grab;
+      box-shadow: 0 3px 0 #2a2a40;
+      transition: 0.05s;
+      user-select: none;
+    }
 
+    .item-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #2a2a40;
+      cursor: grabbing;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      right: 25px;
+      background: #c44;
+      border: 3px solid #faa;
+      color: white;
+      font-family: 'Press Start 2P', cursive;
+      font-size: 0.7rem;
+      padding: 10px 18px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #622;
+      z-index: 30;
+    }
+
+    .back-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #622;
+    }
+  </style>
 </head>
 <body>
+  <!-- Главное меню -->
+  <div id="menu">
+    <div class="title">REMASTER<br>PLAYGROUND</div>
+    <div class="subtitle">· прототип ·</div>
+    <div class="video-preview">
+      <canvas id="preview-canvas" width="240" height="180"></canvas>
+      <span class="video-label">◄ NPC умирают ►</span>
+    </div>
+    <button class="pixel-btn" id="start-btn">START</button>
+    <div class="version-tag">v0.1.2-alpha</div>
+  </div>
 
-<div id="menu">
+  <!-- Выбор карты -->
+  <div id="map-select">
+    <div class="title" style="font-size:1.5rem;">ВЫБОР КАРТЫ</div>
+    <div class="map-grid">
+      <div class="map-card" data-map="gray">
+        <div class="map-preview" style="background:#7a7a8a;"></div>
+        СЕРАЯ ПУСТОШЬ
+      </div>
+      <div class="map-card" data-map="brown">
+        <div class="map-preview" style="background:#8b6b4b;"></div>
+        ГРЯЗНЫЙ ДВОР
+      </div>
+      <div class="map-card" data-map="blue">
+        <div class="map-preview" style="background:#4b6b8b;"></div>
+        ХОЛОДНЫЙ ЦЕХ
+      </div>
+    </div>
+    <button class="pixel-btn" id="back-from-maps" style="font-size:0.8rem; padding:12px 30px;">↩ НАЗАД</button>
+  </div>
 
-<h1>
-REMASTER<br>
-PLAYGROUND
-</h1>
+  <!-- Игровая карта -->
+  <div id="game-container">
+    <canvas id="game-canvas"></canvas>
+    <div class="left-panel" id="item-panel">
+      <div class="item-btn" data-item="block">🧱 БЛОК</div>
+      <div class="item-btn" data-item="ball">⚪ ШАР</div>
+      <div class="item-btn" data-item="spike">🔺 ШИП</div>
+      <div class="item-btn" data-item="npc">🧑 NPC</div>
+    </div>
+    <button class="back-btn" id="back-to-menu">← МЕНЮ</button>
+  </div>
 
-<button onclick="startGame()">START</button>
+  <!-- Matter.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+  <script>
+    (function() {
+      // ───────────────────────────────────────
+      // DOM элементы
+      const menuDiv = document.getElementById('menu');
+      const mapSelectDiv = document.getElementById('map-select');
+      const gameContainer = document.getElementById('game-container');
+      const gameCanvas = document.getElementById('game-canvas');
+      const ctx = gameCanvas.getContext('2d');
+      const previewCanvas = document.getElementById('preview-canvas');
+      const previewCtx = previewCanvas.getContext('2d');
 
-</div>
+      let currentMap = 'gray'; // тип карты
 
-<div id="game">
+      // ───────────────────────────────────────
+      // Превью-движок (видео в меню)
+      const previewEngine = Matter.Engine.create();
+      previewEngine.gravity.y = 1.2;
+      const previewWorld = previewEngine.world;
+      
+      // стены для превью
+      const pw = 240, ph = 180;
+      const groundP = Matter.Bodies.rectangle(pw/2, ph-8, pw, 20, { isStatic: true, friction: 0.8 });
+      const leftWallP = Matter.Bodies.rectangle(-5, ph/2, 10, ph, { isStatic: true });
+      const rightWallP = Matter.Bodies.rectangle(pw+5, ph/2, 10, ph, { isStatic: true });
+      Matter.Composite.add(previewWorld, [groundP, leftWallP, rightWallP]);
 
-<div id="toolbar">
+      // спавн ragdoll в превью
+      function spawnPreviewRagdoll(x, y) {
+        const head = Matter.Bodies.circle(x, y-15, 9, { restitution: 0.4 });
+        const torso = Matter.Bodies.rectangle(x, y+5, 12, 22, { restitution: 0.3 });
+        const leftArm = Matter.Bodies.rectangle(x-13, y, 6, 18, { restitution: 0.3 });
+        const rightArm = Matter.Bodies.rectangle(x+13, y, 6, 18, { restitution: 0.3 });
+        const leftLeg = Matter.Bodies.rectangle(x-7, y+22, 7, 16, { restitution: 0.3 });
+        const rightLeg = Matter.Bodies.rectangle(x+7, y+22, 7, 16, { restitution: 0.3 });
+        
+        Matter.Composite.add(previewWorld, [head, torso, leftArm, rightArm, leftLeg, rightLeg]);
+        
+        const stiffness = 0.7;
+        Matter.Composite.add(previewWorld, [
+          Matter.Constraint.create({ bodyA: head, pointA: {x:0,y:9}, bodyB: torso, pointB: {x:0,y:-11}, stiffness }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:-6,y:-8}, bodyB: leftArm, pointB: {x:3,y:-8}, stiffness }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:6,y:-8}, bodyB: rightArm, pointB: {x:-3,y:-8}, stiffness }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:-5,y:11}, bodyB: leftLeg, pointB: {x:0,y:-8}, stiffness }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:5,y:11}, bodyB: rightLeg, pointB: {x:0,y:-8}, stiffness })
+        ]);
+      }
 
-<div class="tool">SPAWN</div>
-<div class="tool">ITEMS</div>
-<div class="tool">TOOLS</div>
-<div class="tool">MAPS</div>
+      function spawnPreviewBlock(x, y) {
+        const block = Matter.Bodies.rectangle(x, y, 18+Math.random()*14, 18+Math.random()*14, { restitution: 0.2 });
+        Matter.Composite.add(previewWorld, block);
+      }
 
-</div>
+      // автоспавн в превью
+      setInterval(() => {
+        if (document.getElementById('menu').style.display !== 'none') {
+          spawnPreviewRagdoll(40 + Math.random()*160, 20);
+          setTimeout(() => spawnPreviewBlock(60 + Math.random()*120, 10), 400);
+        }
+        // очистка старых тел (чтобы не перегружать)
+        const bodies = Matter.Composite.allBodies(previewWorld);
+        if (bodies.length > 45) {
+          for (let i = 0; i < 8; i++) {
+            const b = bodies[i];
+            if (b && !b.isStatic && b.position.y > ph+30) {
+              Matter.Composite.remove(previewWorld, b);
+            }
+          }
+        }
+      }, 1300);
 
-<button id="back" onclick="backMenu()">MENU</button>
+      function renderPreview() {
+        previewCtx.clearRect(0, 0, pw, ph);
+        previewCtx.fillStyle = '#3a3a5a';
+        previewCtx.fillRect(0, 0, pw, ph);
+        // сетка
+        previewCtx.strokeStyle = '#5a5a7a';
+        previewCtx.lineWidth = 0.6;
+        for (let i = 0; i < pw; i+=25) {
+          previewCtx.beginPath();
+          previewCtx.moveTo(i, 0);
+          previewCtx.lineTo(i, ph);
+          previewCtx.stroke();
+        }
+        for (let j = 0; j < ph; j+=25) {
+          previewCtx.beginPath();
+          previewCtx.moveTo(0, j);
+          previewCtx.lineTo(pw, j);
+          previewCtx.stroke();
+        }
+        
+        const bodies = Matter.Composite.allBodies(previewWorld);
+        bodies.forEach(b => {
+          previewCtx.fillStyle = b.isStatic ? '#5c5c7a' : (b.circleRadius ? '#ffaa88' : '#ccaa77');
+          previewCtx.strokeStyle = '#222233';
+          previewCtx.lineWidth = 1.2;
+          if (b.circleRadius) {
+            previewCtx.beginPath();
+            previewCtx.arc(b.position.x, b.position.y, b.circleRadius, 0, Math.PI*2);
+            previewCtx.fill();
+            previewCtx.stroke();
+          } else {
+            const verts = b.vertices;
+            previewCtx.beginPath();
+            previewCtx.moveTo(verts[0].x, verts[0].y);
+            for (let v of verts) previewCtx.lineTo(v.x, v.y);
+            previewCtx.closePath();
+            previewCtx.fill();
+            previewCtx.stroke();
+          }
+        });
+        requestAnimationFrame(renderPreview);
+      }
+      renderPreview();
+      setInterval(() => Matter.Engine.update(previewEngine, 16.67), 16);
 
-<div id="ground"></div>
+      // ───────────────────────────────────────
+      // ОСНОВНОЙ ИГРОВОЙ ДВИЖОК
+      const engine = Matter.Engine.create();
+      engine.gravity.y = 1.5;
+      const world = engine.world;
+      
+      let ground, leftWall, rightWall;
+      function createBoundaries() {
+        if (ground) Matter.Composite.remove(world, ground);
+        if (leftWall) Matter.Composite.remove(world, leftWall);
+        if (rightWall) Matter.Composite.remove(world, rightWall);
+        ground = Matter.Bodies.rectangle(500, 580, 1200, 40, { isStatic: true, friction: 0.9 });
+        leftWall = Matter.Bodies.rectangle(-20, 300, 30, 800, { isStatic: true });
+        rightWall = Matter.Bodies.rectangle(1020, 300, 30, 800, { isStatic: true });
+        Matter.Composite.add(world, [ground, leftWall, rightWall]);
+      }
+      createBoundaries();
 
-<div class="version">
-Prototype v0.1
-</div>
+      // Цвета карт
+      const mapColors = {
+        gray: { bg: '#999999', ground: '#5a5a6a' },
+        brown: { bg: '#8b7d6b', ground: '#5c4a3a' },
+        blue: { bg: '#6b7b8b', ground: '#3a4a5c' }
+      };
 
-</div>
+      // Камера
+      let camera = { x: 0, y: 0, zoom: 1.0 };
+      let isPanning = false;
+      let panStart = { x: 0, y: 0 };
+      let camStart = { x: 0, y: 0 };
 
-<script>
+      // Перетаскивание объектов
+      let dragBody = null;
+      let dragConstraint = null;
+      let dragStartPos = { x: 0, y: 0 };
 
-function startGame(){
-document.getElementById("menu").style.display="none";
-document.getElementById("game").style.display="block";
-}
+      // Спавн предметов перетаскиванием из панели
+      let pendingSpawn = null; // { type, startX, startY }
 
-function backMenu(){
-document.getElementById("game").style.display="none";
-document.getElementById("menu").style.display="flex";
-}
+      // ───────────────────────────────────────
+      // Функции спавна в игровой мир
+      function spawnBlock(x, y) {
+        const block = Matter.Bodies.rectangle(x, y, 40+Math.random()*25, 40+Math.random()*25, { restitution: 0.25, friction: 0.7 });
+        Matter.Composite.add(world, block);
+      }
+      function spawnBall(x, y) {
+        const ball = Matter.Bodies.circle(x, y, 18+Math.random()*12, { restitution: 0.6, friction: 0.4 });
+        Matter.Composite.add(world, ball);
+      }
+      function spawnSpike(x, y) {
+        const spike = Matter.Bodies.polygon(x, y, 3, 17, { restitution: 0.2, friction: 0.8, angle: Math.PI });
+        Matter.Composite.add(world, spike);
+      }
+      function spawnNPC(x, y) {
+        const head = Matter.Bodies.circle(x, y-20, 11, { restitution: 0.4 });
+        const torso = Matter.Bodies.rectangle(x, y+2, 14, 26, { restitution: 0.3 });
+        const lArm = Matter.Bodies.rectangle(x-15, y-3, 7, 20, { restitution: 0.3 });
+        const rArm = Matter.Bodies.rectangle(x+15, y-3, 7, 20, { restitution: 0.3 });
+        const lLeg = Matter.Bodies.rectangle(x-8, y+22, 8, 18, { restitution: 0.3 });
+        const rLeg = Matter.Bodies.rectangle(x+8, y+22, 8, 18, { restitution: 0.3 });
+        Matter.Composite.add(world, [head, torso, lArm, rArm, lLeg, rLeg]);
+        const s = 0.65;
+        Matter.Composite.add(world, [
+          Matter.Constraint.create({ bodyA: head, pointA: {x:0,y:11}, bodyB: torso, pointB: {x:0,y:-13}, stiffness: s }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:-7,y:-10}, bodyB: lArm, pointB: {x:3,y:-9}, stiffness: s }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:7,y:-10}, bodyB: rArm, pointB: {x:-3,y:-9}, stiffness: s }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:-5,y:13}, bodyB: lLeg, pointB: {x:0,y:-9}, stiffness: s }),
+          Matter.Constraint.create({ bodyA: torso, pointA: {x:5,y:13}, bodyB: rLeg, pointB: {x:0,y:-9}, stiffness: s })
+        ]);
+      }
 
-</script>
+      // Рендеринг игры
+      function drawGame() {
+        const w = gameCanvas.width = gameContainer.clientWidth;
+        const h = gameCanvas.height = gameContainer.clientHeight;
+        const colors = mapColors[currentMap];
+        ctx.clearRect(0, 0, w, h);
+        ctx.fillStyle = colors.bg;
+        ctx.fillRect(0, 0, w, h);
 
+        ctx.save();
+        ctx.translate(w/2 - camera.x * camera.zoom, h/2 - camera.y * camera.zoom);
+        ctx.scale(camera.zoom, camera.zoom);
+
+        // Сетка
+        ctx.strokeStyle = '#555555';
+        ctx.lineWidth = 0.8;
+        const gridSize = 50;
+        const startX = -200, endX = 1200, startY = -200, endY = 800;
+        for (let x = startX; x <= endX; x += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(x, startY);
+          ctx.lineTo(x, endY);
+          ctx.stroke();
+        }
+        for (let y = startY; y <= endY; y += gridSize) {
+          ctx.beginPath();
+          ctx.moveTo(startX, y);
+          ctx.lineTo(endX, y);
+          ctx.stroke();
+        }
+
+        // Земля и границы
+        const bodies = Matter.Composite.allBodies(world);
+        bodies.forEach(b => {
+          ctx.fillStyle = b.isStatic ? colors.ground : (b.circleRadius ? '#f0a080' : '#d4b483');
+          ctx.strokeStyle = '#1a1a24';
+          ctx.lineWidth = 1.5;
+          if (b.circleRadius) {
+            ctx.beginPath();
+            ctx.arc(b.position.x, b.position.y, b.circleRadius, 0, 2*Math.PI);
+            ctx.fill();
+            ctx.stroke();
+          } else {
+            ctx.beginPath();
+            const verts = b.vertices;
+            ctx.moveTo(verts[0].x, verts[0].y);
+            for (let v of verts) ctx.lineTo(v.x, v.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+          }
+        });
+
+        ctx.restore();
+        requestAnimationFrame(drawGame);
+      }
+
+      // Обновление физики
+      setInterval(() => Matter.Engine.update(engine, 16.67), 16);
+
+      // ───────────────────────────────────────
+      // СОБЫТИЯ МЫШИ / ТАЧА
+      function getEventPos(e) {
+        const rect = gameCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: clientX - rect.left,
+          y: clientY - rect.top
+        };
+      }
+
+      function worldFromScreen(screenX, screenY) {
+        const w = gameCanvas.width;
+        const h = gameCanvas.height;
+        const worldX = (screenX - w/2) / camera.zoom + camera.x;
+        const worldY = (screenY - h/2) / camera.zoom + camera.y;
+        return { x: worldX, y: worldY };
+      }
+
+      function bodyAtPoint(worldPos) {
+        const bodies = Matter.Composite.allBodies(world);
+        return bodies.find(b => Matter.Vertices.contains(b.vertices, worldPos) && !b.isStatic);
+      }
+
+      function onPointerDown(e) {
+        e.preventDefault();
+        if (pendingSpawn) {
+          // Завершаем спавн перетаскиванием из панели
+          const pos = getEventPos(e);
+          const worldPos = worldFromScreen(pos.x, pos.y);
+          if (pendingSpawn.type === 'block') spawnBlock(worldPos.x, worldPos.y);
+          else if (pendingSpawn.type === 'ball') spawnBall(worldPos.x, worldPos.y);
+          else if (pendingSpawn.type === 'spike') spawnSpike(worldPos.x, worldPos.y);
+          else if (pendingSpawn.type === 'npc') spawnNPC(worldPos.x, worldPos.y);
+          pendingSpawn = null;
+          gameCanvas.style.cursor = 'default';
+          return;
+        }
+        const pos = getEventPos(e);
+        const worldPos = worldFromScreen(pos.x, pos.y);
+        const body = bodyAtPoint(worldPos);
+        if (body) {
+          dragBody = body;
+          dragStartPos = worldPos;
+          dragConstraint = Matter.Constraint.create({
+            pointA: worldPos,
+            bodyB: body,
+            pointB: { x: 0, y: 0 },
+            stiffness: 0.9,
+            damping: 0.1
+          });
+          Matter.Composite.add(world, dragConstraint);
+          gameCanvas.style.cursor = 'grabbing';
+        } else {
+          // Начинаем панорамирование камеры
+          isPanning = true;
+          panStart = { x: pos.x, y: pos.y };
+          camStart = { x: camera.x, y: camera.y };
+          gameCanvas.style.cursor = 'move';
+        }
+      }
+
+      function onPointerMove(e) {
+        e.preventDefault();
+        const pos = getEventPos(e);
+        if (dragBody && dragConstraint) {
+          const worldPos = worldFromScreen(pos.x, pos.y);
+          dragConstraint.pointA = worldPos;
+        } else if (isPanning) {
+          const dx = (pos.x - panStart.x) / camera.zoom;
+          const dy = (pos.y - panStart.y) / camera.zoom;
+          camera.x = camStart.x - dx;
+          camera.y = camStart.y - dy;
+        }
+        if (pendingSpawn) {
+          gameCanvas.style.cursor = 'crosshair';
+        }
+      }
+
+      function onPointerUp(e) {
+        e.preventDefault();
+        if (dragConstraint) {
+          Matter.Composite.remove(world, dragConstraint);
+          dragConstraint = null;
+          dragBody = null;
+        }
+        isPanning = false;
+        if (!pendingSpawn) gameCanvas.style.cursor = 'default';
+      }
+
+      // Зум колесиком
+      function onWheel(e) {
+        e.preventDefault();
+        const delta = e.deltaY > 0 ? 0.92 : 1.08;
+        camera.zoom = Math.min(2.5, Math.max(0.4, camera.zoom * delta));
+      }
+
+      gameCanvas.addEventListener('mousedown', onPointerDown);
+      gameCanvas.addEventListener('mousemove', onPointerMove);
+      gameCanvas.addEventListener('mouseup', onPointerUp);
+      gameCanvas.addEventListener('mouseleave', onPointerUp);
+      gameCanvas.addEventListener('wheel', onWheel, { passive: false });
+      gameCanvas.addEventListener('touchstart', onPointerDown, { passive: false });
+      gameCanvas.addEventListener('touchmove', onPointerMove, { passive: false });
+      gameCanvas.addEventListener('touchend', onPointerUp);
+
+      // ───────────────────────────────────────
+      // ПЕРЕТАСКИВАНИЕ ИЗ ПАНЕЛИ ПРЕДМЕТОВ
+      document.querySelectorAll('.item-btn').forEach(btn => {
+        btn.addEventListener('mousedown', (e) => {
+          e.preventDefault();
+          pendingSpawn = { type: btn.dataset.item };
+          gameCanvas.style.cursor = 'crosshair';
+        });
+        btn.addEventListener('touchstart', (e) => {
+          e.preventDefault();
+          pendingSpawn = { type: btn.dataset.item };
+          gameCanvas.style.cursor = 'crosshair';
+        });
+      });
+
+      // Отмена спавна при правом клике или escape (упрощенно)
+      window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') pendingSpawn = null;
+      });
+      gameCanvas.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        pendingSpawn = null;
+        gameCanvas.style.cursor = 'default';
+      });
+
+      // ───────────────────────────────────────
+      // НАВИГАЦИЯ МЕЖДУ ЭКРАНАМИ
+      document.getElementById('start-btn').addEventListener('click', () => {
+        menuDiv.style.display = 'none';
+        mapSelectDiv.style.display = 'flex';
+      });
+
+      document.getElementById('back-from-maps').addEventListener('click', () => {
+        mapSelectDiv.style.display = 'none';
+        menuDiv.style.display = 'flex';
+      });
+
+      document.querySelectorAll('.map-card').forEach(card => {
+        card.addEventListener('click', () => {
+          currentMap = card.dataset.map;
+          mapSelectDiv.style.display = 'none';
+          gameContainer.style.display = 'block';
+          // Пересоздаём границы под цвет
+          createBoundaries();
+          drawGame();
+        });
+      });
+
+      document.getElementById('back-to-menu').addEventListener('click', () => {
+        gameContainer.style.display = 'none';
+        menuDiv.style.display = 'flex';
+        // Чистим мир от лишних объектов (кроме границ)
+        const bodies = Matter.Composite.allBodies(world).filter(b => !b.isStatic);
+        bodies.forEach(b => Matter.Composite.remove(world, b));
+        camera = { x: 0, y: 0, zoom: 1.0 };
+        pendingSpawn = null;
+        gameCanvas.style.cursor = 'default';
+      });
+
+      // Стартовый рендер игры (скрытый)
+      drawGame();
+    })();
+  </script>
 </body>
 </html>
